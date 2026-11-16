@@ -6,10 +6,6 @@ using lab2_demo_191026.Views;
 
 namespace lab2_demo_191026
 {
-    /// <summary>
-    /// Точка входа приложения. Здесь выполняется переход между экраном
-    /// авторизации и каталогом товаров.
-    /// </summary>
     public partial class App : Application
     {
         protected override void OnStartup(StartupEventArgs e)
