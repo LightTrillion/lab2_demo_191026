@@ -14,26 +14,17 @@
         Foreground="{StaticResource TextPrimaryBrush}"
         Icon="pack://siteoforigin:,,,/import/icon.ico">
 
-    <Grid>
-        <Grid.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#E8EFFC" Offset="0" />
-                <GradientStop Color="#F8FAFC" Offset="0.5" />
-                <GradientStop Color="#E6F4F1" Offset="1" />
-            </LinearGradientBrush>
-        </Grid.Background>
-
+    <Grid Background="{StaticResource PageBackgroundBrush}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Border Background="White"
-                    CornerRadius="18"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="0"
                     Padding="34,30"
                     Margin="30"
                     MaxWidth="430"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
-                <Border.Effect>
-                    <DropShadowEffect Color="#0F172A" BlurRadius="28" ShadowDepth="6" Opacity="0.14" />
-                </Border.Effect>
 
                 <StackPanel>
                     <Image Source="pack://siteoforigin:,,,/import/icon.png"
@@ -73,10 +64,10 @@
                                  Height="42"
                                  Margin="0,0,0,14" />
 
-                    <Border Background="#F8FAFC"
+                    <Border Background="#FAFAFA"
                             BorderBrush="{StaticResource CardBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="10"
+                            CornerRadius="0"
                             Padding="16"
                             Margin="0,0,0,14"
                             Visibility="{Binding IsCaptchaVisible, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -141,7 +132,7 @@
                         </TextBlock.Style>
                     </TextBlock>
 
-                    <TextBlock Text="Используйте данные учётной записи, выданные администратором."
+                    <TextBlock Text="Используйте данные учетной записи, выданные администратором."
                                FontSize="11"
                                Foreground="{StaticResource TextSecondaryBrush}"
                                TextWrapping="Wrap"

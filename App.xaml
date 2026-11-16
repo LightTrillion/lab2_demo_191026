@@ -6,16 +6,16 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
         <converters:ImagePathConverter x:Key="ImagePathConverter" />
 
-        <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F3F5F9" />
+        <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F5F5F5" />
         <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
-        <SolidColorBrush x:Key="AccentDarkBrush" Color="#1D4ED8" />
-        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#111827" />
-        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6B7280" />
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#E5E7EB" />
-        <SolidColorBrush x:Key="InputBorderBrush" Color="#D1D5DB" />
-        <SolidColorBrush x:Key="SuccessBrush" Color="#16A34A" />
-        <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#7C3AED" />
+        <SolidColorBrush x:Key="AccentDarkBrush" Color="#6D28D9" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#222222" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#666666" />
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#D9D9D9" />
+        <SolidColorBrush x:Key="InputBorderBrush" Color="#CFCFCF" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#2E7D32" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#C62828" />
 
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="FontFamily" Value="Segoe UI" />
@@ -73,7 +73,9 @@
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="ButtonBorder"
                                 Background="{TemplateBinding Background}"
-                                CornerRadius="8"
+                                BorderBrush="{TemplateBinding Background}"
+                                BorderThickness="0"
+                                CornerRadius="0"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center" />
@@ -112,7 +114,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
+                                CornerRadius="0"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center" />
@@ -138,12 +140,7 @@
             <Setter Property="Background" Value="White" />
             <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#0F172A" BlurRadius="16" ShadowDepth="3" Opacity="0.10" />
-                </Setter.Value>
-            </Setter>
+            <Setter Property="CornerRadius" Value="0" />
         </Style>
     </Application.Resources>
 </Application>

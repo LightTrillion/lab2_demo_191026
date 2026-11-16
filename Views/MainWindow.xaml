@@ -42,13 +42,13 @@
                             VerticalAlignment="Center">
 
                     <Border Background="#1F2937"
-                            CornerRadius="22"
+                            CornerRadius="0"
                             Padding="6,5,14,5"
                             Margin="0,0,14,0">
                         <StackPanel Orientation="Horizontal">
                             <Border Width="34"
                                     Height="34"
-                                    CornerRadius="17"
+                                    CornerRadius="0"
                                     Background="{StaticResource AccentBrush}">
                                 <TextBlock Text="{Binding Initials}"
                                            Foreground="White"

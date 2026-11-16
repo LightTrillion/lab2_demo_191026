@@ -28,6 +28,13 @@ namespace lab2_demo_191026.ViewModels
         private Product _selectedProduct;
         private bool _isDetailsOpen;
 
+        private bool _isEditorOpen;
+        private bool _isNewProduct;
+        private string _editorTitle;
+        private string _editorErrorMessage;
+        private string _originalArticle;
+        private Product _editorProduct;
+
         public ProductsViewModel(IProductService productService, User currentUser)
         {
             if (productService == null)
@@ -65,6 +72,12 @@ namespace lab2_demo_191026.ViewModels
             CloseDetailsCommand = new RelayCommand(parameter => IsDetailsOpen = false);
             LogoutCommand = new RelayCommand(parameter => RaiseLogoutRequested());
 
+            AddProductCommand = new RelayCommand(parameter => OpenEditorForNew(), parameter => CanManageProducts);
+            EditProductCommand = new RelayCommand(OpenEditorForEdit, parameter => CanManageProducts);
+            DeleteProductCommand = new RelayCommand(DeleteProduct, parameter => CanManageProducts);
+            SaveEditorCommand = new RelayCommand(parameter => SaveEditor(), parameter => CanManageProducts);
+            CancelEditorCommand = new RelayCommand(parameter => CloseEditor());
+
             LoadCommand.Execute(null);
         }
 
@@ -88,6 +101,16 @@ namespace lab2_demo_191026.ViewModels
 
         public RelayCommand LogoutCommand { get; private set; }
 
+        public RelayCommand AddProductCommand { get; private set; }
+
+        public RelayCommand EditProductCommand { get; private set; }
+
+        public RelayCommand DeleteProductCommand { get; private set; }
+
+        public RelayCommand SaveEditorCommand { get; private set; }
+
+        public RelayCommand CancelEditorCommand { get; private set; }
+
         public string UserName
         {
             get
@@ -101,6 +124,19 @@ namespace lab2_demo_191026.ViewModels
         public string RoleName
         {
             get { return CurrentUser.RoleName; }
+        }
+
+        public bool CanManageProducts
+        {
+            get
+            {
+                string role = (CurrentUser.RoleName ?? string.Empty).Trim();
+
+                return role.IndexOf("Администратор", StringComparison.CurrentCultureIgnoreCase) >= 0
+                    || role.IndexOf("Менеджер", StringComparison.CurrentCultureIgnoreCase) >= 0
+                    || role.IndexOf("admin", StringComparison.CurrentCultureIgnoreCase) >= 0
+                    || role.IndexOf("manager", StringComparison.CurrentCultureIgnoreCase) >= 0;
+            }
         }
 
         public string Initials
@@ -205,6 +241,47 @@ namespace lab2_demo_191026.ViewModels
         {
             get { return _isDetailsOpen; }
             set { SetProperty(ref _isDetailsOpen, value); }
+        }
+
+        public bool IsEditorOpen
+        {
+            get { return _isEditorOpen; }
+            set { SetProperty(ref _isEditorOpen, value); }
+        }
+
+        public bool IsNewProduct
+        {
+            get { return _isNewProduct; }
+            set { SetProperty(ref _isNewProduct, value); }
+        }
+
+        public string EditorTitle
+        {
+            get { return _editorTitle; }
+            set { SetProperty(ref _editorTitle, value); }
+        }
+
+        public string EditorErrorMessage
+        {
+            get { return _editorErrorMessage; }
+            set
+            {
+                if (SetProperty(ref _editorErrorMessage, value))
+                {
+                    OnPropertyChanged("HasEditorError");
+                }
+            }
+        }
+
+        public bool HasEditorError
+        {
+            get { return !string.IsNullOrWhiteSpace(EditorErrorMessage); }
+        }
+
+        public Product EditorProduct
+        {
+            get { return _editorProduct; }
+            set { SetProperty(ref _editorProduct, value); }
         }
 
         public int TotalCount
@@ -348,6 +425,154 @@ namespace lab2_demo_191026.ViewModels
 
             SelectedProduct = product;
             IsDetailsOpen = true;
+        }
+
+        private void OpenEditorForNew()
+        {
+            if (!CanManageProducts)
+            {
+                return;
+            }
+
+            _originalArticle = string.Empty;
+            IsNewProduct = true;
+            EditorTitle = "Добавление товара";
+            EditorErrorMessage = string.Empty;
+            EditorProduct = new Product();
+            IsEditorOpen = true;
+        }
+
+        private void OpenEditorForEdit(object parameter)
+        {
+            if (!CanManageProducts)
+            {
+                return;
+            }
+
+            var product = parameter as Product ?? SelectedProduct;
+            if (product == null)
+            {
+                return;
+            }
+
+            _originalArticle = product.Article;
+            IsNewProduct = false;
+            EditorTitle = "Редактирование товара";
+            EditorErrorMessage = string.Empty;
+            EditorProduct = CloneProduct(product);
+            IsEditorOpen = true;
+        }
+
+        private void SaveEditor()
+        {
+            if (!CanManageProducts || EditorProduct == null)
+            {
+                return;
+            }
+
+            string article = (EditorProduct.Article ?? string.Empty).Trim();
+            string name = (EditorProduct.Name ?? string.Empty).Trim();
+
+            if (article.Length == 0)
+            {
+                EditorErrorMessage = "Укажите артикул товара.";
+                return;
+            }
+
+            if (name.Length == 0)
+            {
+                EditorErrorMessage = "Укажите наименование товара.";
+                return;
+            }
+
+            try
+            {
+                if (IsNewProduct)
+                {
+                    _productService.AddProduct(EditorProduct);
+                }
+                else
+                {
+                    _productService.UpdateProduct(_originalArticle, EditorProduct);
+                }
+
+                IsEditorOpen = false;
+                IsDetailsOpen = false;
+                EditorErrorMessage = string.Empty;
+
+                LoadCommand.Execute(null);
+            }
+            catch (Exception ex)
+            {
+                EditorErrorMessage = "Не удалось сохранить товар. " + ex.Message;
+            }
+        }
+
+        private void DeleteProduct(object parameter)
+        {
+            if (!CanManageProducts)
+            {
+                return;
+            }
+
+            var product = parameter as Product ?? SelectedProduct;
+            if (product == null || string.IsNullOrWhiteSpace(product.Article))
+            {
+                return;
+            }
+
+            var result = System.Windows.MessageBox.Show(
+                "Удалить выбранный товар?",
+                "Подтверждение удаления",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning);
+
+            if (result != System.Windows.MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            try
+            {
+                _productService.DeleteProduct(product.Article);
+
+                if (SelectedProduct != null &&
+                    string.Equals(SelectedProduct.Article, product.Article, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    SelectedProduct = null;
+                    IsDetailsOpen = false;
+                }
+
+                LoadCommand.Execute(null);
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = "Не удалось удалить товар. " + ex.Message;
+            }
+        }
+
+        private void CloseEditor()
+        {
+            IsEditorOpen = false;
+            EditorErrorMessage = string.Empty;
+        }
+
+        private static Product CloneProduct(Product product)
+        {
+            return new Product
+            {
+                Article = product.Article,
+                Name = product.Name,
+                Unit = product.Unit,
+                Price = product.Price,
+                Supplier = product.Supplier,
+                Manufacturer = product.Manufacturer,
+                Category = product.Category,
+                Discount = product.Discount,
+                Stock = product.Stock,
+                Description = product.Description,
+                PhotoFileName = product.PhotoFileName
+            };
         }
 
         private void RaiseLogoutRequested()

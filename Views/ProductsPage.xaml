@@ -81,6 +81,13 @@
                         </TextBlock>
                     </StackPanel>
 
+                    <Button Content="Добавить"
+                            Command="{Binding AddProductCommand}"
+                            Style="{StaticResource PrimaryButton}"
+                            Height="40"
+                            Margin="0,0,8,0"
+                            Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVisibilityConverter}}" />
+
                     <Button Content="Сбросить"
                             Command="{Binding ClearFiltersCommand}"
                             Style="{StaticResource SecondaryButton}"
@@ -105,7 +112,7 @@
                     Background="#FEF2F2"
                     BorderBrush="#FECACA"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="0"
                     Padding="12,10"
                     Margin="26,14,26,0"
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -163,7 +170,7 @@
                                     <Border HorizontalAlignment="Right"
                                             VerticalAlignment="Top"
                                             Background="#DC2626"
-                                            CornerRadius="0,13,0,13"
+                                            CornerRadius="0"
                                             Padding="10,5"
                                             Visibility="{Binding HasDiscount, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <TextBlock Text="{Binding Discount, StringFormat={}-{0:N0}%}"
@@ -175,7 +182,7 @@
                                     <Border HorizontalAlignment="Left"
                                             VerticalAlignment="Bottom"
                                             Margin="10"
-                                            CornerRadius="8"
+                                            CornerRadius="0"
                                             Padding="8,4">
                                         <Border.Style>
                                             <Style TargetType="{x:Type Border}">
@@ -297,7 +304,7 @@
             <Border Width="940"
                     Height="600"
                     Background="White"
-                    CornerRadius="16"
+                    CornerRadius="0"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <Grid>
@@ -308,7 +315,7 @@
 
                     <Border Grid.Column="0"
                             Background="#F3F4F6"
-                            CornerRadius="16,0,0,16">
+                            CornerRadius="0">
                         <Image Source="{Binding SelectedProduct.PhotoFileName, Converter={StaticResource ImagePathConverter}}"
                                Stretch="UniformToFill"
                                RenderOptions.BitmapScalingMode="HighQuality" />
@@ -366,7 +373,7 @@
                                                Margin="12,0,0,6"
                                                Visibility="{Binding SelectedProduct.HasDiscount, Converter={StaticResource BoolToVisibilityConverter}}" />
                                     <Border Background="#FEE2E2"
-                                            CornerRadius="8"
+                                            CornerRadius="0"
                                             Padding="8,4"
                                             Margin="12,0,0,12"
                                             VerticalAlignment="Bottom"
@@ -412,13 +419,141 @@
                             </StackPanel>
                         </ScrollViewer>
 
-                        <Button Grid.Row="2"
-                                Content="Закрыть"
-                                Command="{Binding CloseDetailsCommand}"
-                                Style="{StaticResource PrimaryButton}"
-                                HorizontalAlignment="Right"
-                                MinWidth="120" />
+                        <StackPanel Grid.Row="2"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right">
+                            <Button Content="Удалить"
+                                    Command="{Binding DeleteProductCommand}"
+                                    CommandParameter="{Binding SelectedProduct}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    MinWidth="120"
+                                    Margin="0,0,8,0"
+                                    Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Button Content="Редактировать"
+                                    Command="{Binding EditProductCommand}"
+                                    CommandParameter="{Binding SelectedProduct}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    MinWidth="140"
+                                    Margin="0,0,8,0"
+                                    Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Button Content="Закрыть"
+                                    Command="{Binding CloseDetailsCommand}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    MinWidth="120" />
+                        </StackPanel>
                     </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Grid.RowSpan="2"
+              Background="#B3000000"
+              Panel.ZIndex="20"
+              Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Width="860"
+                    Height="700"
+                    Background="White"
+                    CornerRadius="0"
+                    Padding="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <TextBlock Text="{Binding EditorTitle}"
+                                   FontSize="22"
+                                   FontWeight="Bold" />
+                        <Button Content="✕"
+                                Command="{Binding CancelEditorCommand}"
+                                Style="{StaticResource SecondaryButton}"
+                                HorizontalAlignment="Right"
+                                Width="34"
+                                Height="34"
+                                Padding="0" />
+                    </Grid>
+
+                    <Border Grid.Row="1"
+                            Background="#FEF2F2"
+                            BorderBrush="#FECACA"
+                            BorderThickness="1"
+                            CornerRadius="0"
+                            Padding="10"
+                            Margin="0,12,0,0"
+                            Visibility="{Binding HasEditorError, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="{Binding EditorErrorMessage}"
+                                   Foreground="#B91C1C"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <ScrollViewer Grid.Row="2"
+                                  Margin="0,16,0,16"
+                                  VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Артикул" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Article, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Наименование товара" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Категория" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Category, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Производитель" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Manufacturer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Поставщик" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Supplier, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Единица измерения" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Unit, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Цена" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Price, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Действующая скидка (%)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Discount, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Количество на складе" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Stock, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Имя файла фото (например, 1.JPG)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.PhotoFileName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Описание" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding EditorProduct.Description, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="180"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Отмена"
+                                Command="{Binding CancelEditorCommand}"
+                                Style="{StaticResource SecondaryButton}"
+                                MinWidth="120"
+                                Margin="0,0,8,0" />
+                        <Button Content="Сохранить"
+                                Command="{Binding SaveEditorCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                MinWidth="140" />
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>
