@@ -4,9 +4,6 @@ using System.Configuration;
 
 namespace lab2_demo_191026.Services
 {
-    /// <summary>
-    /// Централизованный доступ к строке подключения из App.config.
-    /// </summary>
     public static class DatabaseConfig
     {
         private const string ConnectionStringName = "DefaultConnection";

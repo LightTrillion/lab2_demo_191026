@@ -1,8 +1,5 @@
 namespace lab2_demo_191026.Models
 {
-    /// <summary>
-    /// Авторизованный пользователь.
-    /// </summary>
     public class User
     {
         public int UserId { get; set; }

@@ -5,10 +5,6 @@ using System.Windows.Data;
 
 namespace lab2_demo_191026.Converters
 {
-    /// <summary>
-    /// Преобразует имя файла из БД в полный путь к изображению в папке import.
-    /// Если файл не найден — возвращает картинку-заглушку.
-    /// </summary>
     public class ImagePathConverter : IValueConverter
     {
         private static readonly string ImageFolder =

@@ -3,9 +3,6 @@ using System.Windows.Controls;
 
 namespace lab2_demo_191026.Behaviors
 {
-    /// <summary>
-    /// Позволяет привязать PasswordBox.Password к ViewModel без нарушения MVVM.
-    /// </summary>
     public static class PasswordBoxHelper
     {
         public static readonly DependencyProperty BoundPasswordProperty =

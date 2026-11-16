@@ -2,9 +2,6 @@ using System;
 
 namespace lab2_demo_191026.Models
 {
-    /// <summary>
-    /// Товар из таблицы dbo.Tovar.
-    /// </summary>
     public class Product
     {
         public string Article { get; set; }
